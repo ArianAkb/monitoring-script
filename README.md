@@ -31,7 +31,6 @@ chmod +x server-stats.sh
 ./server-stats.sh
 ```
 
-The script takes no arguments and only reads system state — it does not modify anything on the host.
 
 ## Example output
 
@@ -60,17 +59,7 @@ Root (/) -> Total: 1031019MB | Used: 4937MB (0.5%) | Free/Avail: 973638MB (94.4%
 3. **Disk** — `df -m /` limits the check to the root filesystem. `awk` again computes used and available percentages, so the output is readable at a glance instead of requiring mental math.
 4. **Processes** — `ps -eo pid,user,%cpu --sort=-%cpu` and `ps -eo pid,user,%mem,rss --sort=-%mem` sort descending; `head -n 6` keeps the header plus the top five.
 
-Keeping the formatting work in `awk` means the script has no dependencies beyond standard Linux userland.
 
-## Scheduling with cron
-
-The script works well as a periodic health log:
-
-```cron
-*/5 * * * * /home/arian/monitoring-script/server-stats.sh >> /var/log/server-stats.log 2>&1
-```
-
-Use absolute paths inside cron, since its environment does not load your shell profile.
 
 ## Limitations and next steps
 
@@ -79,6 +68,4 @@ Use absolute paths inside cron, since its environment does not load your shell p
 - **Possible additions:** load average, swap usage, network counters, a `--json` output mode, and threshold-based non-zero exit codes so an external check can act on the result.
 - **Production path:** for continuous monitoring, the same metrics are better collected by `node_exporter` and scraped by Prometheus, then visualized in Grafana. This script is the quick manual equivalent.
 
-## License
 
-MIT
